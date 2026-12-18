@@ -75,16 +75,27 @@ xvfb-run -a bash -c '
   trap "kill $gui_pid 2>/dev/null || true; wait $gui_pid 2>/dev/null || true" EXIT
   window=""
   for _ in $(seq 1 100); do
-    window="$(xdotool search --onlyvisible --name "Helix 0.11.1_echo" 2>/dev/null | head -n 1 || true)"
+    window="$(xdotool search --onlyvisible --name "Helix 0.12.0" 2>/dev/null | head -n 1 || true)"
     [ -n "$window" ] && break
     sleep 0.1
   done
   test -n "$window" || { cat /tmp/helix-gui-history-smoke.log >&2; echo "Helix console did not open" >&2; exit 1; }
+  child=""
+  for _ in $(seq 1 100); do
+    child="$(pgrep -P "$gui_pid" | head -n 1 || true)"
+    [ -n "$child" ] && break
+    sleep 0.1
+  done
+  test -n "$child" || { cat /tmp/helix-gui-history-smoke.log >&2; echo "Helix runtime child did not start" >&2; exit 1; }
+  sleep 1
   xdotool windowfocus --sync "$window"
+  xdotool mousemove --window "$window" 500 680 click 1
   xdotool type --clearmodifiers --delay 10 "42"
   xdotool key Return
   sleep 0.2
-  xdotool key Up Return
+  xdotool key Up
+  sleep 0.1
+  xdotool key Return
   for _ in $(seq 1 100); do
     [ -f "$tmp/history-ok.txt" ] && break
     sleep 0.1

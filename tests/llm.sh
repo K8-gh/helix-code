@@ -54,6 +54,7 @@ if PATH="$TMP/empty-bin" "$RUNTIME" "$TMP/missing-tool.hlx" >"$TMP/missing-tool.
   exit 1
 fi
 grep -q 'llama.cpp CLI not found' "$TMP/missing-tool.out"
+grep -Fq 'Helix: line 2: llama.cpp CLI not found' "$TMP/missing-tool.out"
 
 printf 'helix console\nllm "%s/missing.gguf" "missing model"\n' "$TMP" >"$TMP/missing-model.hlx"
 if PATH="$TMP/bin:$PATH" "$RUNTIME" "$TMP/missing-model.hlx" >"$TMP/missing-model.out" 2>&1; then
@@ -61,6 +62,7 @@ if PATH="$TMP/bin:$PATH" "$RUNTIME" "$TMP/missing-model.hlx" >"$TMP/missing-mode
   exit 1
 fi
 grep -q 'GGUF model file is missing or unreadable' "$TMP/missing-model.out"
+grep -Fq 'Helix: line 2: GGUF model file is missing or unreadable' "$TMP/missing-model.out"
 
 for limit in 0 8193; do
   printf 'helix console\nllm "%s" "invalid limit" %s\n' "$MODEL" "$limit" >"$TMP/range.hlx"
@@ -68,6 +70,7 @@ for limit in 0 8193; do
     echo "ERROR: invalid max_tokens value $limit unexpectedly succeeded" >&2
     exit 1
   fi
+  grep -Fq 'Helix: line 2: argument outside supported range' "$TMP/range.out"
 done
 
 echo 'Helix GGUF / llama.cpp integration tests: OK'

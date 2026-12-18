@@ -1,6 +1,27 @@
 HELIX — CHANGELOG
 =================
 
+0.12.0 — source-line diagnostics and error handling
+---------------------------------------------------
+
+Added / Improved
+~~~~~~~~~~~~~~~~
+
+- Fatal parser and runtime errors, failed assertions, invalid source headers, and errors from file operations, dialogs, language bridges, and GGUF/LLM calls report the physical line in the `.hlx` source.
+- Line reporting follows the source file offset rather than the number of executed statements, so diagnostics remain correct after loops and `continue`. The diagnostic helper restores the source stream position after inspecting it.
+- Clearer error text distinguishes invalid headers, failed assertions, bridge failures, missing GGUF tooling, and failed file operations.
+- Expanded tests cover physical line numbers across parser/runtime/assertion, loop control flow, test mode, bridge, LLM, spawn, and file errors.
+- This release completes the first roadmap stage. Later DNA/evolution work and other planned features are not part of 0.12.0.
+
+Verification
+~~~~~~~~~~~~
+
+- `make test CC=x86_64-linux-gnu-gcc` — runtime diagnostics, language bridges, GGUF/llama.cpp test doubles, and Linux MIME install/uninstall checks: passed.
+- `tests/gui_smoke.sh` under Xvfb — app window and Enter input, console history, button actions, and native dialog flow: passed.
+- `make windows WIN_CC=x86_64-w64-mingw32-gcc` and `make installer` — Win64 NASM runner and NSIS installer cross-builds: passed. Native Windows execution was not available in this environment.
+- The x86-64 AppImage was rebuilt from the 0.11.1_echo GTK template. Its `--help` dispatch, extracted payload, and x86-64 binary architectures were checked under QEMU.
+- `git diff --check` and shell syntax checks: passed.
+
 0.11.1_echo — Helix console and `.hlx` associations
 ----------------------------------------------------
 

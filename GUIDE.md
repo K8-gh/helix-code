@@ -1,4 +1,4 @@
-# Helix 0.11.1_echo — Beginner's Guide
+# Helix 0.12.0 — Beginner's Guide
 
 Helix source files end in `.hlx`. Write Helix statements directly; the runtime is an x86-64 assembly interpreter, not Python. The first line of every program selects where it runs.
 
@@ -81,6 +81,8 @@ helix console
 cell answer := 6 * 7
 assert answer == 42
 ```
+
+Parser and runtime errors include a 1-based physical source line, for example `Helix: line 8: unknown variable`. The location refers to the `.hlx` file line, not the number of times the runtime has executed it. This remains stable when loops revisit a line or `continue` changes control flow. Failed assertions, invalid headers, bridge/LLM failures and file-operation failures also include their source line. A missing source file cannot have a source-line location.
 
 Named test blocks keep checks next to the program logic:
 
@@ -221,4 +223,4 @@ pulse random(1, 100)
 
 ## 10. Learn by running the examples
 
-The `examples/` directory includes a first program, a numeric input window, a button counter, file operations, a GGUF invocation template and a Python bot. The GGUF example needs a model and llama.cpp before it can run. The project is still experimental and does not yet provide user-defined functions, arrays, string cells, floating-point values, `for` loops, exceptions, or a full import system.
+The `examples/` directory includes a first program, a numeric input window, a button counter, file operations, a GGUF invocation template and a Python bot. The GGUF example needs a model and llama.cpp before it can run. The project is still experimental and does not yet provide user-defined functions, arrays, string cells, floating-point values, exceptions, or a full import system.

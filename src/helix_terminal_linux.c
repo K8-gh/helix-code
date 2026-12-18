@@ -11,7 +11,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define VERSION "0.11.1_echo"
+#define VERSION "0.12.0"
 #define MAX_APP_BUTTONS 6
 
 typedef struct App App;
@@ -563,7 +563,7 @@ static void run_program(App *app)
     if (uses_linux_console(path)) {
         if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
             report_error(app, "The helix console linux mode requires launching the AppImage from a Linux terminal", NULL);
-            report_error(app, "Example", "./Helix-0.11.1_echo-x86_64.AppImage program.hlx");
+            report_error(app, "Example", "./Helix-0.12.0-x86_64.AppImage program.hlx");
             g_free(engine);
             g_free(path);
             return;
@@ -905,7 +905,7 @@ int main(int argc, char **argv)
     add_css();
 
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(app.window), "Helix 0.11.1_echo — Console");
+    gtk_window_set_title(GTK_WINDOW(app.window), "Helix 0.12.0 — Console");
     gtk_window_set_default_size(GTK_WINDOW(app.window), 1200, 740);
     gtk_window_set_position(GTK_WINDOW(app.window), GTK_WIN_POS_CENTER);
 

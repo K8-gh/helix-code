@@ -62,11 +62,13 @@ mkdir -p "$TMP/empty-path"
 printf 'helix console\nbridge js "%s"\npulse "runtime continued"\n' "$TMP/app.js" >"$TMP/missing-tool.hlx"
 PATH="$TMP/empty-path" "$RUNTIME" "$TMP/missing-tool.hlx" >"$TMP/missing-tool.out"
 grep -q 'bridge tool is missing' "$TMP/missing-tool.out"
+grep -Fq 'Helix: line 2: bridge tool is missing' "$TMP/missing-tool.out"
 grep -qx 'runtime continued' "$TMP/missing-tool.out"
 
 printf 'helix console\nbridge python "%s"\npulse "runtime continued"\n' "$TMP/program.py" >"$TMP/missing-python.hlx"
 PATH="$TMP/empty-path" "$RUNTIME" "$TMP/missing-python.hlx" >"$TMP/missing-python.out"
 grep -q 'bridge tool is missing' "$TMP/missing-python.out"
+grep -Fq 'Helix: line 2: bridge tool is missing' "$TMP/missing-python.out"
 grep -qx 'runtime continued' "$TMP/missing-python.out"
 
 echo 'Helix external bridges (HTML/CSS/JavaScript/Python/C/C++): OK'

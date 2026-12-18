@@ -88,7 +88,7 @@ xdg-mime default editor.desktop text/plain
 APPIMAGE="$TMP/source AppImage.AppImage" "$APPDIR/AppRun.wrapped" --install >/dev/null
 [ "$(xdg-mime query default text/x-helix)" = "helix.desktop" ]
 [ "$(cat "$XDG_CONFIG_HOME/helix/previous-text-x-helix-handler")" = "editor.desktop" ]
-grep -Fqx "Exec=\"$HOME/Applications/Helix-0.11.1_echo-x86_64.AppImage\" %f" "$XDG_DATA_HOME/applications/helix.desktop"
+grep -Fqx "Exec=\"$HOME/Applications/Helix-0.12.0-x86_64.AppImage\" %f" "$XDG_DATA_HOME/applications/helix.desktop"
 grep -Fqx 'MimeType=text/x-helix;' "$XDG_DATA_HOME/applications/helix.desktop"
 [ -f "$XDG_DATA_HOME/mime/packages/k8-gh-helix.xml" ]
 [ -f "$XDG_DATA_HOME/icons/hicolor/512x512/mimetypes/k8-gh-helix-source.png" ]

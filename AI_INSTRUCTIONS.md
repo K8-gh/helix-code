@@ -1,6 +1,6 @@
-# Helix 0.11.1_echo — Syntax Rules for AI Code Generation
+# Helix 0.12.0 — Syntax Rules for AI Code Generation
 
-This file is the normative code-generation reference for the current Helix release. Generate real Helix `.hlx` source only. Do not replace Helix with Python, C, C++, C#, Java, pseudocode, or another language. The interpreter is an x86-64 NASM program. `bridge python` launches a separate installed Python interpreter for a `.py` file; it does not translate or execute `.hlx` as Python.
+This file is the normative code-generation reference for Helix 0.12.0. Generate real Helix `.hlx` source only. Do not replace Helix with Python, C, C++, C#, Java, pseudocode, or another language. The interpreter is an x86-64 NASM program. `bridge python` launches a separate installed Python interpreter for a `.py` file; it does not translate or execute `.hlx` as Python.
 
 Helix is experimental. Keep generated programs small, use only syntax documented below, and state when a request requires an unsupported feature instead of silently translating the program to another language.
 
@@ -64,7 +64,9 @@ assert n == 3
 assert sum == 6
 ```
 
-A `for` header is `for INITIALIZER; CONDITION; UPDATE_ASSIGNMENT`, for example `for i := 1; i <= 3; i := i + 1`. The initializer runs once; on each repeat, Helix applies the update assignment and then evaluates the condition. A false condition skips the body. A failed `assert` prints an error and exits with status 1. Every opened `if`, `while`, and `for` must be closed with `end`. Do not generate exceptions, user-defined functions, or class syntax.
+A `for` header is `for INITIALIZER; CONDITION; UPDATE_ASSIGNMENT`, for example `for i := 1; i <= 3; i := i + 1`. The initializer runs once. Helix evaluates the condition before the first body; after each completed body, it applies the update and then evaluates the condition again. A false condition skips the body and its update. A failed `assert` prints an error and exits with status 1. Every opened `if`, `while`, and `for` must be closed with `end`. Do not generate exceptions, user-defined functions, or class syntax.
+
+Parser/runtime failures and failed assertions report a 1-based physical source line in the form `Helix: line N: message`. The line refers to the source file, even when a loop revisits the statement. When explaining a runtime failure, use that line number to direct the user to the relevant `.hlx` statement.
 
 `test name` and `endtest` delimit a top-level test block. Normal execution skips its contents. `helix --test program.hlx` runs the program with test blocks enabled. Each successful block restores the variable table it saw at entry. Assertions remain fatal on failure. Test blocks cannot be nested and cannot use `spawn`, `append`, `read`, `remove`, `sense`, dialogs, `llm`, app declarations, or external bridges. They are not a sandbox and do not roll back ordinary program side effects.
 

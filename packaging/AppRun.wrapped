@@ -13,7 +13,7 @@ MIME_STATE_DIR="$CONFIG_HOME/helix"
 MIME_PREVIOUS="$MIME_STATE_DIR/previous-text-x-helix-handler"
 MIME_TYPE="text/x-helix"
 INSTALL_DIR="$HOME/Applications"
-INSTALL_IMAGE="$INSTALL_DIR/Helix-0.11.1_echo-x86_64.AppImage"
+INSTALL_IMAGE="$INSTALL_DIR/Helix-0.12.0-x86_64.AppImage"
 DESKTOP_FILE="$APPLICATIONS/helix.desktop"
 ICON_FILE="$ICONS/helix.svg"
 export APPDIR
@@ -120,7 +120,7 @@ case "${1:-}" in
         cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Helix 0.11.1_echo
+Name=Helix 0.12.0
 Comment=An x86-64 programming language and runtime
 Exec="$INSTALL_IMAGE" %f
 Icon=helix
@@ -148,7 +148,7 @@ EOF
         exit 0
         ;;
     --help|-h)
-        printf 'Helix 0.11.1_echo\nRun: %s [program.hlx]\nInstall for the current user: %s --install\nUninstall: %s --uninstall\n' \
+        printf 'Helix 0.12.0\nRun: %s [program.hlx]\nInstall for the current user: %s --install\nUninstall: %s --uninstall\n' \
             "$0" "$0" "$0"
         exit 0
         ;;

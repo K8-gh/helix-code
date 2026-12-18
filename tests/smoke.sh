@@ -3,10 +3,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNTIME="$(realpath "$1")"
 TMP="$(mktemp --suffix=.hlx)"
-TEST_DIR="$(mktemp -d '/tmp/helix-0.11.1_echo-tests.XXXXXX')"
+TEST_DIR="$(mktemp -d '/tmp/helix-0.12.0-tests.XXXXXX')"
 trap 'rm -f "$TMP" "$TMP.out"; rm -rf "$TEST_DIR"' EXIT
 
-[[ "$("$RUNTIME" --version)" == "Helix 0.11.1_echo (x86-64 NASM runtime)" ]]
+[[ "$("$RUNTIME" --version)" == "Helix 0.12.0 (x86-64 NASM runtime)" ]]
 "$RUNTIME" --help | grep -q 'llm'
 
 cat >"$TMP" <<'EOF'
@@ -151,6 +151,7 @@ spawn file log.txt "$TEST_DIR/nested" "must not overwrite"
 EOF
 duplicate_output="$("$RUNTIME" "$TMP")"
 grep -q 'spawn failed' <<<"$duplicate_output"
+grep -Fq 'Helix: line 2: spawn failed' <<<"$duplicate_output"
 [[ "$(cat "$TEST_DIR/nested/log.txt")" == $'first line\nsecond line\nthird line' ]]
 
 cat >"$TMP" <<EOF
@@ -216,6 +217,42 @@ if "$RUNTIME" "$TMP" >"$TMP.out" 2>&1; then
   exit 1
 fi
 grep -Fq 'assertion failed' "$TMP.out"
+grep -Fq 'Helix: line 2: assertion failed.' "$TMP.out"
+
+printf 'helix console\n' >"$TMP"
+if "$RUNTIME" --test "$TMP" >"$TMP.out" 2>&1; then
+  echo 'ERROR: --test without test blocks unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -Fq 'Helix: line 2: --test requested, but no test blocks were found.' "$TMP.out"
+
+cat >"$TMP" <<'EOF'
+helix console
+cell i := 0
+while i < 2
+    i := i + 1
+    if i == 1
+        continue
+    end
+    pulse missing_after_continue
+end
+EOF
+if "$RUNTIME" "$TMP" >"$TMP.out" 2>&1; then
+  echo 'ERROR: unknown variable after continue unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -Fq 'Helix: line 8: unknown variable' "$TMP.out"
+
+cat >"$TMP" <<'EOF'
+helix console
+cell n := 1
+pulse 2 typo
+EOF
+if "$RUNTIME" "$TMP" >"$TMP.out" 2>&1; then
+  echo 'ERROR: malformed expression unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -Fq 'Helix: line 3: syntax error' "$TMP.out"
 
 cat >"$TMP" <<'EOF'
 helix console
@@ -256,6 +293,18 @@ test_output="$("$RUNTIME" --test "$TMP")"
 grep -q '^Running test: rollback$' <<<"$test_output"
 grep -q '^Passed test: rollback$' <<<"$test_output"
 [[ "$(tail -n 1 <<<"$test_output")" == '12' ]]
+
+cat >"$TMP" <<'EOF'
+helix console
+test failing_assert
+assert false
+endtest
+EOF
+if "$RUNTIME" --test "$TMP" >"$TMP.out" 2>&1; then
+  echo 'ERROR: failed inline assertion unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -Fq 'Helix: line 3: assertion failed.' "$TMP.out"
 
 cat >"$TMP" <<'EOF'
 helix console
@@ -302,4 +351,4 @@ if "$RUNTIME" "$TMP" >"$TMP.out" 2>&1; then
 fi
 grep -q 'not available on this OS' "$TMP.out"
 
-printf 'Helix 0.11.1_echo language, overflow, parser, test-block, file, module, dialog and assertion tests: OK\n'
+printf 'Helix 0.12.0 language, line diagnostics, overflow, parser, test-block, file, module, dialog and assertion tests: OK\n'

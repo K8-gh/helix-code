@@ -1,12 +1,12 @@
-# Helix 0.11.1_echo
+# Helix 0.12.0
 
 <p align="center"><img src="assets/helix-logo.png" alt="Helix logo" width="260"></p>
 
 Helix is an experimental programming language for `.hlx` files. Its interpreter/runtime is written in x86-64 NASM assembly. It does not translate Helix programs into Python, C, or C++. Python is an optional external bridge, not a Helix backend. The Windows front end uses native Win32 APIs. The Linux front end uses a GTK3 host for the same language runtime.
 
-Patch 0.11.1_echo improves the integrated Helix console and `.hlx` file opening on Windows and Linux. It builds on the Python bridge, isolated inline tests, signed-integer checks, strict syntax validation, local GGUF inference through llama.cpp, inter-file scripts, native dialogs, declarative app windows, system-tool bridges, hardware queries, and file operations. Helix is still an early-stage project, not a replacement for a mature language toolchain.
+Helix 0.12.0 adds physical source-line diagnostics for parser and runtime failures, including failed assertions, invalid headers, bridge/LLM errors, and recoverable file-operation errors. Line numbers are based on the source file rather than execution count, so they remain correct after loops and `continue`. This release builds on the Python bridge, inline tests, signed-integer checks, local GGUF inference through llama.cpp, inter-file scripts, native dialogs, declarative app windows, system-tool bridges, hardware queries, and file operations. Helix remains experimental and is not a replacement for a mature language toolchain.
 
-The 0.11.1_echo source changes are being prepared here; the latest published downloadable artifacts remain version 0.11.0 until this patch is released.
+This is an early experimental release. See the diagnostic limitations and platform verification notes below before using Helix for important work.
 
 ## Quick start
 
@@ -169,18 +169,18 @@ The optional final argument is the maximum generated-token count. It defaults to
 
 ## Downloads and builds
 
-Download Helix 0.11.0 from the [versioned release page](https://github.com/K8-gh/helix-code/releases/tag/v0.11.0). The Windows installer, Linux AppImage, source archive, and checksums are attached there. Older versions have separate pages in [all releases](https://github.com/K8-gh/helix-code/releases).
+Download Helix 0.12.0 from the [versioned release page](https://github.com/K8-gh/helix-code/releases/tag/v0.12.0). The Windows installer, Linux AppImage, source archive, release notes, and checksums are attached there. Older versions have separate pages in [all releases](https://github.com/K8-gh/helix-code/releases).
 
-- [Linux x86-64 AppImage](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.11.0-x86_64.AppImage)
-- [Windows x64 installer](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-Setup-0.11.0-x64.exe)
-- [Source archive](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.11.0-Source.zip)
-- [SHA256 checksums](https://github.com/K8-gh/helix-code/releases/latest/download/SHA256SUMS)
+- [Linux x86-64 AppImage](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.12.0-x86_64.AppImage)
+- [Windows x64 installer](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-Setup-0.12.0-x64.exe)
+- [Source archive](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.12.0-source.tar.gz)
+- [SHA256 checksums](https://github.com/K8-gh/helix-code/releases/latest/download/SHA256SUMS-0.12.0.txt)
 
 The Linux AppImage is portable. To add a launcher for the current user without `sudo`:
 
 ```bash
-chmod +x Helix-0.11.0-x86_64.AppImage
-./Helix-0.11.0-x86_64.AppImage --install
+chmod +x Helix-0.12.0-x86_64.AppImage
+./Helix-0.12.0-x86_64.AppImage --install
 ```
 
 Build dependencies and commands are documented in [docs/BUILDING.md](docs/BUILDING.md). Core regressions use `make test`; Xvfb GUI regressions use `make gui-test`.

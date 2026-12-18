@@ -1,4 +1,4 @@
-; Helix bootstrap 0.11.1_echo — x86-64 assembly interpreter.
+; Helix bootstrap 0.12.0 — x86-64 assembly interpreter.
 ; The language scanner/parser/runtime below are written in NASM, not C/C++/Python.
 ; C runtime calls are used only as OS/file/console adapters.
 
@@ -21,6 +21,7 @@ extern fclose
 extern getchar
 extern ftell
 extern fseek
+extern fgetc
 extern exit
 extern rand
 extern srand
@@ -118,14 +119,15 @@ console_backend_linux: db 'linux', 0
 gpu_sysfs_prefix: db '/sys/class/drm/card', 0
 gpu_sysfs_suffix: db '/device', 0
 fmt_usage:      db 'Usage: helix [--test] <program.hlx>', 10, 'Try "helix --help" for more information.', 10, 0
-fmt_version:    db 'Helix 0.11.1_echo (x86-64 NASM runtime)', 10, 0
-fmt_help:       db 'Helix 0.11.1_echo', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, pulse, sense, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
+fmt_version:    db 'Helix 0.12.0 (x86-64 NASM runtime)', 10, 0
+fmt_help:       db 'Helix 0.12.0', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, pulse, sense, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
+fmt_error_line: db 'Helix: line %lld: ', 0
 cli_version:   db '--version',0
 cli_help:      db '--help',0
 cli_test:      db '--test',0
 fmt_error:      db 'Helix: ', 0
 msg_file:       db 'cannot open source file', 10, 0
-msg_header:     db 'header: helix console [helix|windows|linux] or helix app', 10, 0
+msg_header:     db 'invalid source header: expected helix console [helix|windows|linux] or helix app', 10, 0
 msg_platform:   db 'requested console backend is not available on this OS', 10, 0
 msg_syntax:     db 'syntax error: check cell/pulse/sense and matching if/else/end or while/end blocks', 10, 0
 msg_unknown:    db 'unknown variable', 10, 0
@@ -135,18 +137,18 @@ msg_input:      db 'expected a signed whole number after sense', 10, 0
 msg_function:   db 'unknown built-in function', 10, 0
 msg_arity:      db 'wrong number of function arguments', 10, 0
 msg_range:      db 'argument outside supported range', 10, 0
-msg_assert:     db 'Helix: assertion failed.', 10, 0
+msg_assert:     db 'assertion failed.', 10, 0
 fmt_test_running: db 'Running test: %s', 10, 0
 fmt_test_passed:  db 'Passed test: %s', 10, 0
-msg_no_tests:    db 'Helix: --test requested, but no test blocks were found.', 10, 0
-msg_bridge_missing: db 'Helix: bridge tool is missing or could not be launched; install it with your OS package manager.', 10, 0
-msg_bridge_failed: db 'Helix: external bridge command returned an error.', 10, 0
-msg_bridge_source: db 'Helix: bridge source file does not exist or is inaccessible.', 10, 0
-msg_dialog_unavailable: db 'Helix: dialog requires a graphical Helix App host.', 10, 0
-msg_llm_usage: db 'Helix: syntax: llm "model.gguf" "prompt" [max_tokens].', 10, 0
-msg_llm_model: db 'Helix: GGUF model file is missing or unreadable.', 10, 0
-msg_llm_missing: db 'Helix: llama.cpp CLI not found; install it and add its CLI to PATH.', 10, 0
-msg_llm_failed: db 'Helix: llama.cpp returned an error during generation.', 10, 0
+msg_no_tests:    db '--test requested, but no test blocks were found.', 10, 0
+msg_bridge_missing: db 'bridge tool is missing or could not be launched; install it with your OS package manager.', 10, 0
+msg_bridge_failed: db 'external bridge command returned an error.', 10, 0
+msg_bridge_source: db 'bridge source file does not exist or is inaccessible.', 10, 0
+msg_dialog_unavailable: db 'dialog requires a graphical Helix App host.', 10, 0
+msg_llm_usage: db 'syntax: llm "model.gguf" "prompt" [max_tokens].', 10, 0
+msg_llm_model: db 'GGUF model file is missing or unreadable.', 10, 0
+msg_llm_missing: db 'llama.cpp CLI not found; install it and add its CLI to PATH.', 10, 0
+msg_llm_failed: db 'llama.cpp returned an error during generation.', 10, 0
 dialog_host_env: db 'HELIX_DIALOG_HOST',0
 dialog_protocol_prefix: db 0x1e,'HELIX_DIALOG',9,0
 dialog_info_code: db 'I',9,0
@@ -157,8 +159,8 @@ fmt_raw_string: db '%s', 0
 fmt_number:     db '%lld', 10, 0
 fmt_template_integer: db '%lld', 0
 fmt_spawn_ok:   db 'Created: %s', 10, 0
-fmt_spawn_fail: db 'Helix: spawn failed (path unavailable or the object already exists).', 10, 0
-fmt_file_io_fail: db 'Helix: file operation failed.', 10, 0
+fmt_spawn_fail: db 'spawn failed (path unavailable or the object already exists).', 10, 0
+fmt_file_io_fail: db 'file operation failed.', 10, 0
 fmt_file_io_ok: db 'Written to file: %s', 10, 0
 fmt_file_remove_ok: db 'Removed file: %s', 10, 0
 bi_abs: db 'abs',0
@@ -311,6 +313,11 @@ condition_left: resq 1
 condition_right: resq 1
 for_condition_cursor: resq 1
 line_start_offset: resq 1
+diagnostic_target: resq 1
+diagnostic_position: resq 1
+diagnostic_line: resq 1
+diagnostic_restore_position: resq 1
+diagnostic_message: resq 1
 condition_operator: resb 1
 condition_delimiter: resb 1
 active_flag:    resb 1
@@ -548,6 +555,7 @@ ENTRY:
     jmp .return
 .file_open:
     mov [file_value], rax
+    mov qword [line_start_offset], 0
     call read_line
     test rax, rax
     jz .bad_header
@@ -639,12 +647,7 @@ ENTRY:
 %endif
     jmp .header_ok
 .wrong_platform:
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_platform]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -659,14 +662,7 @@ ENTRY:
     mov eax, 1
     jmp .return
 .bad_header:
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%else
-    mov rdi, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_header]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -702,6 +698,11 @@ ENTRY:
     jne error_syntax
     cmp qword [test_in_block], 0
     jne error_syntax
+    cmp qword [test_mode], 0
+    je .close_source
+    cmp qword [test_run_count], 0
+    je .no_tests
+.close_source:
     mov rdi, [file_value]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -711,14 +712,20 @@ ENTRY:
     call fclose
     cmp qword [test_mode], 0
     je .normal_finish
-    cmp qword [test_run_count], 0
-    jne .normal_finish
+    jmp .normal_finish
+.no_tests:
+    call print_error_location
     lea rdi, [rel msg_no_tests]
 %ifdef WIN_BUILD
     mov rcx, rdi
 %endif
     xor eax, eax
     call printf
+    mov rdi, [file_value]
+%ifdef WIN_BUILD
+    mov rcx, rdi
+%endif
+    call fclose
     mov eax, 1
     jmp .return
 .normal_finish:
@@ -2955,6 +2962,7 @@ execute_spawn:
     call printf
     jmp .return
 .spawn_failed:
+    call print_error_location
     lea rdi, [rel fmt_spawn_fail]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -3068,6 +3076,7 @@ execute_append:
     call printf
     jmp .return
 .append_failed:
+    call print_error_location
     lea rdi, [rel fmt_file_io_fail]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -3176,6 +3185,7 @@ execute_read_file:
     call fflush
     jmp .return
 .read_failed:
+    call print_error_location
     lea rdi, [rel fmt_file_io_fail]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -3262,6 +3272,7 @@ execute_remove_file:
     call printf
     jmp .return
 .remove_failed:
+    call print_error_location
     lea rdi, [rel fmt_file_io_fail]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -3385,6 +3396,7 @@ execute_dialog:
     jmp .read_host_response
 %endif
 .host_unavailable:
+    call print_error_location
     lea rdi, [rel msg_dialog_unavailable]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -3650,6 +3662,9 @@ execute_llm:
 .generation_failed:
     lea rdi, [rel msg_llm_failed]
 .print_error:
+    mov [diagnostic_message], rdi
+    call print_error_location
+    mov rdi, [diagnostic_message]
 %ifdef WIN_BUILD
     mov rcx, rdi
 %endif
@@ -4076,6 +4091,9 @@ execute_bridge:
 .bridge_failed:
     lea rdi, [rel msg_bridge_failed]
 .print_error:
+    mov [diagnostic_message], rdi
+    call print_error_location
+    mov rdi, [diagnostic_message]
 %ifdef WIN_BUILD
     mov rcx, rdi
 %endif
@@ -4237,6 +4255,9 @@ execute_bridge_windows:
 .bridge_failed:
     lea rdi, [rel msg_bridge_failed]
 .print_message:
+    mov [diagnostic_message], rdi
+    call print_error_location
+    mov rdi, [diagnostic_message]
     mov rcx, rdi
     xor eax, eax
     call printf
@@ -4692,6 +4713,8 @@ process_line:
     call eval_condition
     test al, al
     jnz .return
+    FATAL_ALIGN
+    call print_error_location
     lea rdi, [rel msg_assert]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5696,14 +5719,74 @@ read_integer:
     imul rax, [input_sign]
     EPILOGUE
 
-error_syntax:
-    FATAL_ALIGN
-    lea rdi, [fmt_error]
+; Count newline bytes up to the start offset of the failing physical source line.
+; This remains correct after loops seek backwards and execute lines repeatedly.
+print_error_location:
+    PROLOGUE
+    mov rax, [line_start_offset]
+    mov [diagnostic_target], rax
+    mov qword [diagnostic_position], 0
+    mov qword [diagnostic_line], 1
 %ifdef WIN_BUILD
-    mov rcx, rdi
+    mov rcx, [file_value]
+%else
+    mov rdi, [file_value]
+%endif
+    call ftell
+    mov [diagnostic_restore_position], rax
+%ifdef WIN_BUILD
+    mov rcx, [file_value]
+    xor edx, edx
+    xor r8d, r8d
+%else
+    mov rdi, [file_value]
+    xor esi, esi
+    xor edx, edx
+%endif
+    call fseek
+.scan:
+    mov rax, [diagnostic_position]
+    cmp rax, [diagnostic_target]
+    jae .emit
+%ifdef WIN_BUILD
+    mov rcx, [file_value]
+%else
+    mov rdi, [file_value]
+%endif
+    call fgetc
+    cmp eax, -1
+    je .emit
+    cmp eax, 10
+    jne .advance
+    inc qword [diagnostic_line]
+.advance:
+    inc qword [diagnostic_position]
+    jmp .scan
+.emit:
+%ifdef WIN_BUILD
+    mov rcx, [file_value]
+    mov edx, [diagnostic_restore_position]
+    xor r8d, r8d
+%else
+    mov rdi, [file_value]
+    mov rsi, [diagnostic_restore_position]
+    xor edx, edx
+%endif
+    call fseek
+%ifdef WIN_BUILD
+    lea rcx, [rel fmt_error_line]
+    mov rdx, [diagnostic_line]
+%else
+    lea rdi, [rel fmt_error_line]
+    mov rsi, [diagnostic_line]
 %endif
     xor eax, eax
     call printf
+    EPILOGUE
+
+error_syntax:
+    FATAL_ALIGN
+    call print_error_location
     lea rdi, [msg_syntax]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5718,12 +5801,7 @@ error_syntax:
     ud2
 error_unknown:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_unknown]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5738,12 +5816,7 @@ error_unknown:
     ud2
 error_toomany:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_toomany]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5758,12 +5831,7 @@ error_toomany:
     ud2
 error_divzero:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_divzero]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5778,12 +5846,7 @@ error_divzero:
     ud2
 error_input:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_input]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5799,12 +5862,7 @@ error_input:
 
 error_function:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_function]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5819,12 +5877,7 @@ error_function:
     ud2
 error_arity:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_arity]
 %ifdef WIN_BUILD
     mov rcx, rdi
@@ -5839,12 +5892,7 @@ error_arity:
     ud2
 error_range:
     FATAL_ALIGN
-    lea rdi, [fmt_error]
-%ifdef WIN_BUILD
-    mov rcx, rdi
-%endif
-    xor eax, eax
-    call printf
+    call print_error_location
     lea rdi, [msg_range]
 %ifdef WIN_BUILD
     mov rcx, rdi
