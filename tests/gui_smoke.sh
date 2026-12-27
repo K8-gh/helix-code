@@ -8,7 +8,7 @@ SAMPLE="$ROOT/examples/desktop_app.hlx"
 TMP="$(mktemp -d '/tmp/Helix GUI smoke.XXXXXX')"
 trap 'rm -rf "$TMP"' EXIT
 
-for tool in xvfb-run xdotool pgrep; do
+for tool in xvfb-run xdotool xclip pgrep; do
   command -v "$tool" >/dev/null || { echo "Missing GUI test tool: $tool" >&2; exit 2; }
 done
 test -x "$GUI" || { echo "Missing GUI runner: $GUI" >&2; exit 2; }
@@ -54,6 +54,54 @@ xvfb-run -a bash -c '
   trap - EXIT
 ' bash "$GUI" "$CORE" "$SAMPLE"
 
+cat > "$TMP/text-input.hlx" <<'EOF'
+helix console
+text entered := ""
+sense entered
+if text_equal(entered, "café 世界")
+    spawn file "gui-text-ok.txt" "." "UTF-8 text round trip works\n"
+end
+EOF
+
+xvfb-run -a bash -c '
+  set -euo pipefail
+  gui="$1"; core="$2"; sample="$3"; tmp="$4"
+  export HELIX_CORE="$core"
+  cd "$tmp"
+  "$gui" "$sample" >/tmp/helix-gui-text-input-smoke.log 2>&1 &
+  gui_pid=$!
+  trap "kill $gui_pid 2>/dev/null || true; wait $gui_pid 2>/dev/null || true" EXIT
+  window=""
+  for _ in $(seq 1 100); do
+    window="$(xdotool search --onlyvisible --name "Helix 0.13.0" 2>/dev/null | head -n 1 || true)"
+    [ -n "$window" ] && break
+    sleep 0.1
+  done
+  test -n "$window" || { cat /tmp/helix-gui-text-input-smoke.log >&2; echo "Helix text-input console did not open" >&2; exit 1; }
+  child=""
+  for _ in $(seq 1 100); do
+    child="$(pgrep -P "$gui_pid" | head -n 1 || true)"
+    [ -n "$child" ] && break
+    sleep 0.1
+  done
+  test -n "$child" || { cat /tmp/helix-gui-text-input-smoke.log >&2; echo "Helix text-input runtime did not start" >&2; exit 1; }
+  sleep 1.5
+  xdotool windowfocus --sync "$window"
+  xdotool mousemove --window "$window" 500 680 click 1
+  sleep 0.2
+  printf "café 世界" | xclip -selection clipboard
+  xdotool key ctrl+v
+  sleep 0.3
+  xdotool key Return
+  for _ in $(seq 1 100); do
+    [ -f "$tmp/gui-text-ok.txt" ] && break
+    sleep 0.1
+  done
+  test -f "$tmp/gui-text-ok.txt" || { cat /tmp/helix-gui-text-input-smoke.log >&2; echo "UTF-8 text did not round-trip through GTK input" >&2; exit 1; }
+  grep -qx "UTF-8 text round trip works" "$tmp/gui-text-ok.txt"
+  echo "Helix GTK UTF-8 text input + Enter: OK"
+' bash "$GUI" "$CORE" "$TMP/text-input.hlx" "$TMP"
+
 cat > "$TMP/history.hlx" <<'EOF'
 helix console
 cell first := 0
@@ -75,7 +123,7 @@ xvfb-run -a bash -c '
   trap "kill $gui_pid 2>/dev/null || true; wait $gui_pid 2>/dev/null || true" EXIT
   window=""
   for _ in $(seq 1 100); do
-    window="$(xdotool search --onlyvisible --name "Helix 0.12.0" 2>/dev/null | head -n 1 || true)"
+    window="$(xdotool search --onlyvisible --name "Helix 0.13.0" 2>/dev/null | head -n 1 || true)"
     [ -n "$window" ] && break
     sleep 0.1
   done

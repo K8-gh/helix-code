@@ -1,4 +1,4 @@
-; Helix 0.12.0 — integrated Win32 runner front-end, written in NASM.
+; Helix 0.13.0 — integrated Win32 runner front-end, written in NASM.
 ; The language engine ships as an internal sibling helper executable.
 
 default rel
@@ -83,11 +83,12 @@ extern ReadFile
 %define OFN_FILEMUSTEXIST 0x00001000
 %define OFN_PATHMUSTEXIST 0x00000800
 %define OFN_EXPLORER 0x00080000
-%define EM_SETSEL 0x00B1
-%define EM_REPLACESEL 0x00C2
-%define ID_BROWSE 101
-%define ID_RUN 102
-%define ID_PATH 103
+    %define EM_SETSEL 0x00B1
+    %define EM_REPLACESEL 0x00C2
+    %define EM_SETLIMITTEXT 0x00C5
+    %define ID_BROWSE 101
+    %define ID_RUN 102
+    %define ID_PATH 103
 %define ID_OUTPUT 104
 %define ID_INPUT 105
 %define ID_SEND 106
@@ -139,10 +140,10 @@ extern ReadFile
 
 section .rdata
 class_name: dw 72,101,108,105,120,48,49,48,48,0
-window_title: dw 72,101,108,105,120,32,48,46,49,50,46,48,32,8212,32,67,111,110,115,111,108,101,0
-class_edit:     dw 'E','D','I','T',0
-class_button:   dw 'B','U','T','T','O','N',0
-class_static:   dw 'S','T','A','T','I','C',0
+window_title: dw 72,101,108,105,120,32,48,46,49,51,46,48,32,8212,32,67,111,110,115,111,108,101,0
+    class_edit:     dw 'E','D','I','T',0
+    class_button:   dw 'B','U','T','T','O','N',0
+    class_static:   dw 'S','T','A','T','I','C',0
 font_name:      dw 'C','o','n','s','o','l','a','s',0
 text_path: dw 72,101,108,105,120,32,102,105,108,101,32,40,46,104,108,120,41,58,0
 text_browse: dw 66,114,111,119,115,101,46,46,46,0
@@ -154,7 +155,7 @@ text_input_label: dw 73,110,112,117,116,32,40,69,110,116,101,114,41,58,0
 text_app_input_label: dw 65,112,112,32,105,110,112,117,116,32,40,69,110,116,101,114,41,58,0
 text_app_title: dw 72,101,108,105,120,32,65,112,112,0
 text_empty: dw 0
-text_welcome: dw 72,69,76,73,88,32,67,79,78,83,79,76,69,32,48,46,49,50,46,48,13,10,67,104,111,111,115,101,32,97,110,32,46,104,108,120,32,102,105,108,101,32,97,110,100,32,99,108,105,99,107,32,82,117,110,46,13,10,69,110,116,101,114,32,115,101,110,100,115,32,105,110,112,117,116,59,32,85,112,47,68,111,119,110,32,114,101,99,97,108,108,115,32,105,110,112,117,116,46,32,67,116,114,108,43,79,32,111,112,101,110,115,44,32,67,116,114,108,43,69,110,116,101,114,32,114,117,110,115,44,32,67,116,114,108,43,76,32,99,108,101,97,114,115,44,32,67,116,114,108,43,67,32,115,116,111,112,115,46,13,10,0
+text_welcome: dw 72,69,76,73,88,32,67,79,78,83,79,76,69,32,48,46,49,51,46,48,13,10,67,104,111,111,115,101,32,97,110,32,46,104,108,120,32,102,105,108,101,32,97,110,100,32,99,108,105,99,107,32,82,117,110,46,13,10,69,110,116,101,114,32,115,101,110,100,115,32,105,110,112,117,116,59,32,85,112,47,68,111,119,110,32,114,101,99,97,108,108,115,32,105,110,112,117,116,46,32,67,116,114,108,43,79,32,111,112,101,110,115,44,32,67,116,114,108,43,69,110,116,101,114,32,114,117,110,115,44,32,67,116,114,108,43,76,32,99,108,101,97,114,115,44,32,67,116,114,108,43,67,32,115,116,111,112,115,46,13,10,0
 text_status_ready: dw 82,69,65,68,89,32,124,32,99,104,111,111,115,101,32,97,110,32,46,104,108,120,32,102,105,108,101,0
 text_status_running: dw 82,85,78,78,73,78,71,0
 text_status_stopping: dw 83,84,79,80,80,73,78,71,0
@@ -166,7 +167,8 @@ text_no_file: dw 67,104,111,111,115,101,32,97,110,32,46,104,108,120,32,102,105,1
 text_busy: dw 65,32,72,101,108,105,120,32,112,114,111,103,114,97,109,32,105,115,32,97,108,114,101,97,100,121,32,114,117,110,110,105,110,103,46,13,10,0
 text_start_error: dw 67,111,117,108,100,32,110,111,116,32,102,105,110,100,32,111,114,32,115,116,97,114,116,32,116,104,101,32,72,101,108,105,120,32,114,117,110,116,105,109,101,46,13,10,0
 text_send_error: dw 84,104,101,32,112,114,111,103,114,97,109,32,105,115,32,110,111,116,32,119,97,105,116,105,110,103,32,102,111,114,32,105,110,112,117,116,46,13,10,0
-text_finished: dw 13,10,91,112,114,111,103,114,97,109,32,102,105,110,105,115,104,101,100,93,13,10,0
+text_input_limit_error: dw 'I','n','p','u','t',' ','e','x','c','e','e','d','s',' ','6','5',',','5','3','5',' ','U','T','F','-','8',' ','b','y','t','e','s','.',13,10,0
+    text_finished: dw 13,10,91,112,114,111,103,114,97,109,32,102,105,110,105,115,104,101,100,93,13,10,0
 text_stop_requested: dw 13,10,91,115,116,111,112,32,114,101,113,117,101,115,116,101,100,93,13,10,0
 text_prefix: dw 62,32,0
 text_crlf: dw 13,10,0
@@ -252,15 +254,15 @@ wide_buffer:    resw 65537
 pending_utf8:   resb 65536
 pending_length: resq 1
 convert_length: resq 1
-user_wide:      resw 1024
-history_storage: resw 16384
-history_draft:  resw 1024
-history_count:  resd 1
-history_position: resd 1
-user_utf8:      resb 4096
-echo_wide:      resw 1100
-append_pointer: resq 1
-char_count:     resq 1
+user_wide:      resw 65536
+history_storage: resw 16*65536
+history_draft:  resw 65536
+    history_count:  resd 1
+    history_position: resd 1
+user_utf8:      resb 262144
+echo_wide:      resw 65544
+    append_pointer: resq 1
+    char_count:     resq 1
 copy_pointer:   resq 1
 msg:            resb 48
 app_button_count: resd 1
@@ -453,6 +455,11 @@ HelixWndProc:
     mov [input_hwnd], rax
     mov rcx, rax
     call set_terminal_font
+    mov rcx, [input_hwnd]
+    mov edx, EM_SETLIMITTEXT
+    mov r8d, 65535
+    xor r9d, r9d
+    call SendMessageW
     mov rcx, [input_hwnd]
     mov edx, GWLP_WNDPROC
     lea r8, [rel InputWndProc]
@@ -743,7 +750,7 @@ recall_history_up:
     jne .previous
     mov rcx, [input_hwnd]
     lea rdx, [rel history_draft]
-    mov r8d, 1024
+    mov r8d, 65536
     call GetWindowTextW
     mov eax, [history_count]
     dec eax
@@ -756,7 +763,7 @@ recall_history_up:
     dec ebx
     mov [history_position], ebx
 .display:
-    imul rax, rbx, 2048
+    imul rax, rbx, 131072
     lea rdx, [rel history_storage]
     add rdx, rax
     mov rcx, [input_hwnd]
@@ -779,7 +786,7 @@ recall_history_down:
     jae .restore_draft
     mov ebx, eax
     mov [history_position], ebx
-    imul rax, rbx, 2048
+    imul rax, rbx, 131072
     lea rdx, [rel history_storage]
     add rdx, rax
     jmp .display
@@ -802,9 +809,9 @@ record_input_history:
     mov eax, [history_count]
     cmp eax, 16
     jb .append
-    lea rsi, [rel history_storage+2048]
+    lea rsi, [rel history_storage+131072]
     lea rdi, [rel history_storage]
-    mov ecx, 15*1024
+    mov ecx, 15*65536
     rep movsw
     mov ebx, 15
     jmp .copy
@@ -812,11 +819,11 @@ record_input_history:
     mov ebx, eax
     inc dword [history_count]
 .copy:
-    imul rax, rbx, 2048
+    imul rax, rbx, 131072
     lea rdi, [rel history_storage]
     add rdi, rax
     lea rsi, [rel user_wide]
-    mov ecx, 1024
+    mov ecx, 65536
     rep movsw
     mov dword [history_position], -1
 .done:
@@ -1700,7 +1707,7 @@ send_input:
     jne .not_running
     mov rcx, [input_hwnd]
     lea rdx, [rel user_wide]
-    mov r8d, 1024
+    mov r8d, 65536
     call GetWindowTextW
     test eax, eax
     jz .done
@@ -1741,7 +1748,7 @@ send_input:
     sub rsp, 64
     lea rax, [rel user_utf8]
     mov [rsp+32], rax
-    mov qword [rsp+40], 4096
+    mov qword [rsp+40], 262144
     mov qword [rsp+48], 0
     mov qword [rsp+56], 0
     call WideCharToMultiByte
@@ -1749,6 +1756,8 @@ send_input:
     test eax, eax
     jz .clear_input
     dec eax
+    cmp eax, 65535
+    ja .input_too_long
     lea rdx, [rel user_utf8]
     mov byte [rdx+rax], 10
     inc eax
@@ -1763,6 +1772,10 @@ send_input:
     add rsp, 48
     lea rcx, [rel text_status_input]
     call set_status
+    jmp .clear_input
+.input_too_long:
+    lea rcx, [rel text_input_limit_error]
+    call append_text
 .clear_input:
     mov rcx, [input_hwnd]
     lea rdx, [rel text_empty]

@@ -1,6 +1,28 @@
 HELIX — CHANGELOG
 =================
 
+0.13.0 — String & Text Input
+----------------------------
+
+Added / Improved
+~~~~~~~~~~~~~~~~
+
+- Added typed `text` variables with quoted UTF-8 literals, reassignment, and `text_append` for adding a literal or another text value.
+- Added `text_length(value)` (Unicode scalar values), `text_bytes(value)` (UTF-8 byte count), and `text_equal(a, b)` (exact bytewise equality without normalization).
+- `pulse` prints text values. `sense` reads one line into an already-declared text variable while preserving ordinary spaces; CRLF and LF line endings are removed, and an empty line is a valid empty string.
+- Text literals and input are strictly UTF-8 validated. U+0000 is rejected, each text value is capped at 65,535 UTF-8 bytes, and EOF before an input line is reported as an error. Supported source escapes are `\n`, `\r`, `\t`, `\\`, `\"`, and `\'`.
+- Text and numeric variables remain separate typed tables, share the existing variable-count limit, and reject conflicting names. Successful inline test blocks snapshot and restore text variables as well as numeric cells.
+- Updated Linux GTK input/output so typed UTF-8 reaches the same NASM runtime; added an end-to-end Unicode input regression alongside existing console tests.
+
+Verification
+~~~~~~~~~~~~
+
+- `make test CC=x86_64-linux-gnu-gcc` — core runtime, strings/UTF-8/input boundaries, bridges, GGUF/llama.cpp test doubles, UTF-8 helper, and Linux MIME lifecycle: passed.
+- `make gui-test CC=gcc` — Xvfb app window, Enter input, Unicode text round-trip, console history, buttons, and native dialogs: passed twice consecutively.
+- `make appimage` — x86-64 AppImage built; extracted with QEMU, checked for the 0.13.0 runtime/launcher labels, and its NASM runtime executed the Unicode text example: passed.
+- `make -B windows && make installer` — Win64 NASM core and GUI cross-builds and versioned NSIS x64 installer: passed. PE32+ x86-64 artifacts were verified; native Windows execution and installer UI checks were not available.
+- Shell syntax checks and `git diff --check`: passed.
+
 0.12.0 — source-line diagnostics and error handling
 ---------------------------------------------------
 

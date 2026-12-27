@@ -1,0 +1,6 @@
+helix app
+pulse "Square a number"
+pulse "Enter an integer and press Enter:"
+sense number
+pulse "Result:"
+pulse number * number

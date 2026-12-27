@@ -1,0 +1,9 @@
+# Keep build outputs local; publish versioned release assets only on GitHub Releases.
+dist/
+dist/helix-core.exe
+dist/helix-core.obj
+dist/helix-linux-x86_64
+dist/helix-linux-x86_64.o
+dist/helix-terminal-linux
+dist/helix-ui.obj
+dist/helix.exe

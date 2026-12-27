@@ -1,4 +1,4 @@
-; Helix bootstrap 0.12.0 — x86-64 assembly interpreter.
+; Helix bootstrap 0.13.0 — x86-64 assembly interpreter.
 ; The language scanner/parser/runtime below are written in NASM, not C/C++/Python.
 ; C runtime calls are used only as OS/file/console adapters.
 
@@ -19,6 +19,7 @@ extern getenv
 extern fgets
 extern fclose
 extern getchar
+extern helix_utf8_count
 extern ftell
 extern fseek
 extern fgetc
@@ -119,8 +120,8 @@ console_backend_linux: db 'linux', 0
 gpu_sysfs_prefix: db '/sys/class/drm/card', 0
 gpu_sysfs_suffix: db '/device', 0
 fmt_usage:      db 'Usage: helix [--test] <program.hlx>', 10, 'Try "helix --help" for more information.', 10, 0
-fmt_version:    db 'Helix 0.12.0 (x86-64 NASM runtime)', 10, 0
-fmt_help:       db 'Helix 0.12.0', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, pulse, sense, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
+fmt_version:    db 'Helix 0.13.0 (x86-64 NASM runtime)', 10, 0
+fmt_help:       db 'Helix 0.13.0', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, text, text_append, pulse, sense, text_length, text_bytes, text_equal, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Text values are valid UTF-8 and limited to 65,535 bytes. Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
 fmt_error_line: db 'Helix: line %lld: ', 0
 cli_version:   db '--version',0
 cli_help:      db '--help',0
@@ -137,6 +138,10 @@ msg_input:      db 'expected a signed whole number after sense', 10, 0
 msg_function:   db 'unknown built-in function', 10, 0
 msg_arity:      db 'wrong number of function arguments', 10, 0
 msg_range:      db 'argument outside supported range', 10, 0
+msg_type:       db 'type error: expected a text value or a numeric cell', 10, 0
+msg_text:       db 'text value exceeds 65,535 bytes or contains a forbidden NUL byte', 10, 0
+msg_utf8:       db 'invalid UTF-8 text; expected well-formed UTF-8', 10, 0
+msg_input_text: db 'text input ended before a line was received or contains a NUL byte', 10, 0
 msg_assert:     db 'assertion failed.', 10, 0
 fmt_test_running: db 'Running test: %s', 10, 0
 fmt_test_passed:  db 'Passed test: %s', 10, 0
@@ -284,7 +289,7 @@ section .bss
 argc_value:     resq 1
 argv_value:     resq 1
 file_value:     resq 1
-line_buffer:    resb 4096
+line_buffer:    resb 65536
 cursor:         resq 1
 id_buffer:      resb 32
 target_buffer:  resb 32
@@ -738,11 +743,11 @@ read_line:
     PROLOGUE
 %ifdef WIN_BUILD
     lea rcx, [line_buffer]
-    mov edx, 4096
+    mov edx, 65536
     mov r8, [file_value]
 %else
     lea rdi, [line_buffer]
-    mov esi, 4096
+    mov esi, 65536
     mov rdx, [file_value]
 %endif
     call fgets
@@ -864,9 +869,14 @@ set_variable:
     call lookup_variable
     cmp rax, -1
     jne .store
+    call lookup_text_variable
+    cmp rax, -1
+    jne error_type
     mov rax, [var_count]
+    add rax, [text_count]
     cmp rax, 64
     jae error_toomany
+    mov rax, [var_count]
     inc qword [var_count]
     mov rdx, rax
     shl rdx, 5
@@ -959,11 +969,20 @@ parse_atom:
     je .builtin_call
     call lookup_variable
     cmp rax, -1
-    je error_unknown
+    je .missing_numeric
+.load_numeric:
     lea r11, [rel var_values]
     mov rax, [r11 + rax*8]
     jmp .apply_sign
+.missing_numeric:
+    call lookup_text_variable
+    cmp rax, -1
+    jne error_type
+    jmp error_unknown
 .builtin_call:
+    call helix_text_builtin
+    test eax, eax
+    jnz .text_builtin_result
     lea rsi, [rel id_buffer]
     lea rdi, [rel bi_file_exists]
     mov ecx, 12
@@ -974,6 +993,9 @@ parse_atom:
     jmp .apply_sign
 .file_exists_call:
     call eval_file_exists
+    jmp .apply_sign
+.text_builtin_result:
+    mov rax, [text_builtin_value]
     jmp .apply_sign
 .boolean_true:
     mov eax, 1
@@ -4739,6 +4761,47 @@ process_line:
     cmp byte [rsi+3], ' '
     je .return
 .check_cell:
+    ; Text commands are parsed by the NASM text runtime.
+    cmp byte [rsi], 't'
+    jne .check_cell_keyword
+    cmp byte [rsi+1], 'e'
+    jne .check_cell_keyword
+    cmp byte [rsi+2], 'x'
+    jne .check_cell_keyword
+    cmp byte [rsi+3], 't'
+    jne .check_cell_keyword
+    cmp byte [rsi+4], '_'
+    jne .check_text_declaration
+    cmp byte [rsi+5], 'a'
+    jne .check_cell_keyword
+    cmp byte [rsi+6], 'p'
+    jne .check_cell_keyword
+    cmp byte [rsi+7], 'p'
+    jne .check_cell_keyword
+    cmp byte [rsi+8], 'e'
+    jne .check_cell_keyword
+    cmp byte [rsi+9], 'n'
+    jne .check_cell_keyword
+    cmp byte [rsi+10], 'd'
+    jne .check_cell_keyword
+    cmp byte [rsi+11], ' '
+    je .run_text_append
+    cmp byte [rsi+11], 9
+    je .run_text_append
+    jmp .check_cell_keyword
+.check_text_declaration:
+    cmp byte [rsi+4], ' '
+    je .run_text_declaration
+    cmp byte [rsi+4], 9
+    je .run_text_declaration
+    jmp .check_cell_keyword
+.run_text_append:
+    call helix_text_append
+    jmp .return
+.run_text_declaration:
+    call helix_text_declaration
+    jmp .return
+.check_cell_keyword:
     ; cell NAME := expression
     cmp byte [rsi], 'c'
     jne .check_pulse
@@ -4856,11 +4919,9 @@ process_line:
     add qword [cursor], 5
 .pulse_command_body:
     call skip_spaces
-    mov rsi, [cursor]
-    cmp byte [rsi], '"'
-    je .pulse_string
-    cmp byte [rsi], 39
-    je .pulse_string
+    call helix_text_pulse
+    test eax, eax
+    jnz .return
     call eval_expr
     mov [pending_value], rax
     call ensure_line_end
@@ -4892,41 +4953,6 @@ process_line:
 .run_remove_file:
     call execute_remove_file
     jmp .return
-.pulse_string:
-    mov al, [rsi]
-    mov [operator], al
-    inc rsi
-    mov [string_pointer], rsi
-.find_quote:
-    mov al, [rsi]
-    test al, al
-    jz error_syntax
-    cmp al, 10
-    je error_syntax
-    cmp al, [operator]
-    je .quote_found
-    inc rsi
-    jmp .find_quote
-.quote_found:
-    mov byte [rsi], 0
-    inc rsi
-    mov [cursor], rsi
-    call ensure_line_end
-%ifdef WIN_BUILD
-    lea rcx, [fmt_string]
-    mov rdx, [string_pointer]
-%else
-    lea rdi, [fmt_string]
-    mov rsi, [string_pointer]
-%endif
-    xor eax, eax
-    call printf
-    xor edi, edi
-%ifdef WIN_BUILD
-    xor ecx, ecx
-%endif
-    call fflush
-    jmp .return
 .check_sense:
     mov rsi, [cursor]
     cmp byte [rsi], 's'
@@ -4949,8 +4975,11 @@ process_line:
     call parse_identifier
     test eax, eax
     jz error_syntax
-    call ensure_line_end
     call copy_target
+    call helix_text_sense
+    test eax, eax
+    jnz .return
+    call ensure_line_end
     call read_integer
     mov [pending_value], rax
     call restore_target
@@ -4976,6 +5005,9 @@ process_line:
 .assignment_equals:
     inc qword [cursor]
 .assignment_expression:
+    call helix_text_assignment_if_target
+    test eax, eax
+    jnz .return
     call eval_expr
     mov [pending_value], rax
     call ensure_line_end
@@ -5017,6 +5049,7 @@ process_line:
     mov ecx, 64
     cld
     rep movsq
+    call helix_text_snapshot
     inc qword [test_run_count]
     lea rdi, [rel fmt_test_running]
     lea rsi, [rel test_name_buffer]
@@ -5059,6 +5092,7 @@ process_line:
     mov ecx, 64
     cld
     rep movsq
+    call helix_text_restore
 .test_block_done:
     mov qword [test_in_block], 0
     mov al, [test_saved_active]
@@ -5655,7 +5689,7 @@ read_integer:
     mov qword [input_sign], 1
     mov qword [input_state], 0
 .next_char:
-    call getchar
+    call helix_getchar
     cmp eax, -1
     je .finish
     cmp eax, 10
@@ -5905,5 +5939,68 @@ error_range:
 %endif
     call exit
     ud2
+
+error_type:
+    FATAL_ALIGN
+    call print_error_location
+    lea rdi, [msg_type]
+%ifdef WIN_BUILD
+    mov rcx, rdi
+%endif
+    xor eax, eax
+    call printf
+    mov edi, 1
+%ifdef WIN_BUILD
+    mov ecx, 1
+%endif
+    call exit
+    ud2
+error_text:
+    FATAL_ALIGN
+    call print_error_location
+    lea rdi, [msg_text]
+%ifdef WIN_BUILD
+    mov rcx, rdi
+%endif
+    xor eax, eax
+    call printf
+    mov edi, 1
+%ifdef WIN_BUILD
+    mov ecx, 1
+%endif
+    call exit
+    ud2
+error_utf8:
+    FATAL_ALIGN
+    call print_error_location
+    lea rdi, [msg_utf8]
+%ifdef WIN_BUILD
+    mov rcx, rdi
+%endif
+    xor eax, eax
+    call printf
+    mov edi, 1
+%ifdef WIN_BUILD
+    mov ecx, 1
+%endif
+    call exit
+    ud2
+error_text_input:
+    FATAL_ALIGN
+    call print_error_location
+    lea rdi, [msg_input_text]
+%ifdef WIN_BUILD
+    mov rcx, rdi
+%endif
+    xor eax, eax
+    call printf
+    mov edi, 1
+%ifdef WIN_BUILD
+    mov ecx, 1
+%endif
+    call exit
+    ud2
+
+%include "src/helix_strings.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits
