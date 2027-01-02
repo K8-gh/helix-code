@@ -5,7 +5,7 @@ WIN_CC ?= x86_64-w64-mingw32-gcc
 CFLAGS ?= -no-pie
 WINFLAGS ?= -municode -static
 
-.PHONY: all linux windows installer appimage test gui-test linux-mime-test clean
+.PHONY: all linux windows installer appimage deb rpm linux-packages linux-package-binaries test gui-test linux-mime-test clean
 all: linux
 linux: dist/helix-linux-x86_64
 windows: dist/helix-core.exe dist/helix.exe
@@ -50,6 +50,17 @@ installer: dist/helix.exe dist/helix-core.exe
 appimage: dist/helix-linux-x86_64 dist/helix-terminal-linux
 	packaging/build-appimage.sh
 
+linux-package-binaries: dist/helix-linux-x86_64 dist/helix-terminal-linux
+
+deb: linux-package-binaries
+	packaging/build-linux-packages.sh deb
+
+rpm: linux-package-binaries
+	packaging/build-linux-packages.sh rpm
+
+linux-packages: linux-package-binaries
+	packaging/build-linux-packages.sh all
+
 test: dist/helix-linux-x86_64 dist/helix-utf8-foundation
 	bash tests/smoke.sh ./dist/helix-linux-x86_64
 	bash tests/strings.sh ./dist/helix-linux-x86_64
@@ -57,9 +68,11 @@ test: dist/helix-linux-x86_64 dist/helix-utf8-foundation
 	bash tests/llm.sh ./dist/helix-linux-x86_64
 	bash tests/utf8_foundation.sh ./dist/helix-utf8-foundation
 	bash tests/linux_mime_smoke.sh
+	bash tests/linux_package_smoke.sh
 
 linux-mime-test:
 	bash tests/linux_mime_smoke.sh
+	bash tests/linux_package_smoke.sh
 
 gui-test: dist/helix-linux-x86_64 dist/helix-terminal-linux
 	HELIX_GUI="$(abspath dist/helix-terminal-linux)" HELIX_CORE="$(abspath dist/helix-linux-x86_64)" bash tests/gui_smoke.sh

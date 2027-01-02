@@ -1,0 +1,15 @@
+helix console
+
+text name := ""
+pulse "Enter your name and press Enter:"
+sense name
+
+text greeting := "Hello, "
+text_append greeting name
+pulse greeting
+pulse "Unicode scalar count:"
+pulse text_length(name)
+pulse "UTF-8 byte count:"
+pulse text_bytes(name)
+pulse "Is the input exactly 'Helix'?"
+pulse text_equal(name, "Helix")

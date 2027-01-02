@@ -3,10 +3,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNTIME="$(realpath "$1")"
 TMP="$(mktemp --suffix=.hlx)"
-TEST_DIR="$(mktemp -d '/tmp/helix-0.13.0-tests.XXXXXX')"
+TEST_DIR="$(mktemp -d '/tmp/helix-0.13.1-tests.XXXXXX')"
 trap 'rm -f "$TMP" "$TMP.out"; rm -rf "$TEST_DIR"' EXIT
 
-[[ "$("$RUNTIME" --version)" == "Helix 0.13.0 (x86-64 NASM runtime)" ]]
+[[ "$("$RUNTIME" --version)" == "Helix 0.13.1 (x86-64 NASM runtime)" ]]
 "$RUNTIME" --help | grep -q 'llm'
 
 cat >"$TMP" <<'EOF'
@@ -351,4 +351,4 @@ if "$RUNTIME" "$TMP" >"$TMP.out" 2>&1; then
 fi
 grep -q 'not available on this OS' "$TMP.out"
 
-printf 'Helix 0.13.0 core language, diagnostics, overflow, parser, tests, file, module, dialog and assertion tests: OK\n'
+printf 'Helix 0.13.1 core language, diagnostics, overflow, parser, tests, file, module, dialog and assertion tests: OK\n'

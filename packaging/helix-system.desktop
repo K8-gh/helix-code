@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Helix
+Comment=Open and run Helix .hlx programs
+Exec=helix %f
+TryExec=helix
+Icon=helix
+Terminal=false
+Categories=Development;IDE;
+Keywords=Programming;Language;IDE;
+MimeType=text/x-helix;
+StartupNotify=true

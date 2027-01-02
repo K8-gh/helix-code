@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNTIME="$(realpath "$1")"
-TMP="$(mktemp -d '/tmp/helix-0.13.0-strings.XXXXXX')"
+TMP="$(mktemp -d '/tmp/helix-0.13.1-strings.XXXXXX')"
 trap 'rm -rf "$TMP"' EXIT
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -182,4 +182,4 @@ test_output="$("$RUNTIME" --test "$TMP/rollback.hlx")"
 grep -Fq 'Running test: text_rollback' <<<"$test_output"
 grep -Fq 'Passed test: text_rollback' <<<"$test_output"
 
-printf 'Helix 0.13.0 strings, UTF-8, text input, byte limits, errors, and test rollback: OK\n'
+printf 'Helix 0.13.1 strings, UTF-8, text input, byte limits, errors, and test rollback: OK\n'

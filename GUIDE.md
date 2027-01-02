@@ -1,8 +1,8 @@
-# Helix 0.13.0 language guide and specification
+# Helix 0.13.1 language guide and specification
 
-This document describes the syntax and behavior implemented by Helix 0.13.0. Helix source files use the `.hlx` extension. The language is executed by Helix's x86-64 NASM runtime. It does not translate `.hlx` programs into Python, C, C++, or another language.
+This document describes the syntax and behavior implemented by Helix 0.13.1. Its language surface is unchanged from 0.13.0; 0.13.1 is a packaging-only patch. Helix source files use the `.hlx` extension. The language is executed by Helix's x86-64 NASM runtime. It does not translate `.hlx` programs into Python, C, C++, or another language.
 
-Helix is experimental. Use only the constructs documented here. User-defined functions, arrays, floating-point numbers, exceptions, and a general import system are not part of 0.13.0.
+Helix is experimental. Use only the constructs documented here. User-defined functions, arrays, floating-point numbers, exceptions, and a general import system are not part of 0.13.1.
 
 ## 1. A first program
 
@@ -178,7 +178,7 @@ Test blocks cannot be nested or placed inside control-flow blocks. In test mode,
 
 ## 8. Numeric built-ins
 
-Built-ins are called inside integer expressions. Names and arities are fixed; Helix 0.13.0 does not support user-defined functions. An argument is an integer expression unless it is a text argument listed in the text section.
+Built-ins are called inside integer expressions. Names and arities are fixed; Helix 0.13.1 does not support user-defined functions. An argument is an integer expression unless it is a text argument listed in the text section.
 
 | Built-ins | Signatures and purpose |
 | --- | --- |
@@ -313,7 +313,7 @@ The final token limit is optional. It defaults to 128 and must be from 1 through
 
 ## 13. Limits and unsupported language features
 
-Helix 0.13.0 supports integer cells, UTF-8 text, control flow, assertions, top-level tests, file statements, a small native GUI interface, process bridges, and the built-ins listed above. The runtime supports at most 64 variables and 64 nested control blocks.
+Helix 0.13.1 supports integer cells, UTF-8 text, control flow, assertions, top-level tests, file statements, a small native GUI interface, process bridges, and the built-ins listed above. The runtime supports at most 64 variables and 64 nested control blocks.
 
 The language has no user-defined functions, arrays or collections, floating-point values, exceptions, classes, general imports, or in-process Python API. Text length counts Unicode scalar values rather than grapheme clusters. Text equality compares bytes and does not normalize Unicode. GPU enumeration is informational; it does not expose GPU execution or VRAM management.
 

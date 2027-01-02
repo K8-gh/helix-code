@@ -1,4 +1,4 @@
-; Helix bootstrap 0.13.0 — x86-64 assembly interpreter.
+; Helix bootstrap 0.13.1 — x86-64 assembly interpreter.
 ; The language scanner/parser/runtime below are written in NASM, not C/C++/Python.
 ; C runtime calls are used only as OS/file/console adapters.
 
@@ -120,8 +120,8 @@ console_backend_linux: db 'linux', 0
 gpu_sysfs_prefix: db '/sys/class/drm/card', 0
 gpu_sysfs_suffix: db '/device', 0
 fmt_usage:      db 'Usage: helix [--test] <program.hlx>', 10, 'Try "helix --help" for more information.', 10, 0
-fmt_version:    db 'Helix 0.13.0 (x86-64 NASM runtime)', 10, 0
-fmt_help:       db 'Helix 0.13.0', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, text, text_append, pulse, sense, text_length, text_bytes, text_equal, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Text values are valid UTF-8 and limited to 65,535 bytes. Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
+fmt_version:    db 'Helix 0.13.1 (x86-64 NASM runtime)', 10, 0
+fmt_help:       db 'Helix 0.13.1', 10, 'Usage: helix <program.hlx>', 10, '       helix --test <program.hlx>', 10, '       helix --version', 10, '       helix --help', 10, 10, 'Language commands include cell, text, text_append, pulse, sense, text_length, text_bytes, text_equal, if/else/end, while, for, break, continue, test/endtest, file operations, bridge, dialog, and llm.', 10, 'Text values are valid UTF-8 and limited to 65,535 bytes. Python and other language bridges use installed system tools; Helix does not bundle them.', 10, 'GGUF inference uses an installed llama.cpp CLI; Helix does not bundle model files or llama.cpp.', 10, 0
 fmt_error_line: db 'Helix: line %lld: ', 0
 cli_version:   db '--version',0
 cli_help:      db '--help',0

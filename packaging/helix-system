@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+
+LIBDIR="${HELIX_LIBDIR:-/usr/libexec/helix}"
+CORE="${HELIX_CORE:-$LIBDIR/helix-linux-x86_64}"
+GUI="${HELIX_GUI:-$LIBDIR/helix-terminal-linux}"
+export HELIX_CORE="$CORE"
+
+# CLI inspection and test modes should remain usable without starting GTK.
+case "${1:-}" in
+    --help|--version)
+        exec "$CORE" "$@"
+        ;;
+    --test)
+        if [ "$#" -ge 2 ]; then
+            exec "$CORE" "$@"
+        fi
+        ;;
+esac
+
+if [ "$#" -gt 0 ] && [ -f "$1" ]; then
+    first_line="$(LC_ALL=C sed -n '1p' -- "$1" 2>/dev/null || true)"
+    cr="$(printf '\r')"
+    first_line=${first_line%"$cr"}
+    if [ "$first_line" = "helix console linux" ]; then
+        if [ -t 0 ] && [ -t 1 ]; then
+            exec "$CORE" "$@"
+        fi
+        if command -v x-terminal-emulator >/dev/null 2>&1; then
+            exec x-terminal-emulator -e "$CORE" "$@"
+        elif command -v gnome-terminal >/dev/null 2>&1; then
+            exec gnome-terminal -- "$CORE" "$@"
+        elif command -v konsole >/dev/null 2>&1; then
+            exec konsole -e "$CORE" "$@"
+        elif command -v xfce4-terminal >/dev/null 2>&1; then
+            exec xfce4-terminal --execute "$CORE" "$@"
+        elif command -v mate-terminal >/dev/null 2>&1; then
+            exec mate-terminal -- "$CORE" "$@"
+        elif command -v lxterminal >/dev/null 2>&1; then
+            exec lxterminal -e "$CORE" "$@"
+        elif command -v xterm >/dev/null 2>&1; then
+            exec xterm -e "$CORE" "$@"
+        fi
+        # Fall back to the Helix GUI, which explains that this mode needs a TTY.
+    fi
+fi
+
+exec "$GUI" "$@"

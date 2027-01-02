@@ -1,4 +1,4 @@
-; Helix 0.13.0 text runtime. Included by helix.asm and assembled into the NASM engine.
+; Helix 0.13.1 text runtime. Included by helix.asm and assembled into the NASM engine.
 ; Text is valid UTF-8 (U+0000 is rejected), length-delimited, and capped at 65,535 bytes.
 
 %define HELIX_TEXT_MAX 65535

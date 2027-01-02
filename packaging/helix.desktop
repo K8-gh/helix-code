@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Helix 0.13.0
+Name=Helix 0.13.1
 Comment=An x86-64 programming language and runtime
 Exec=AppRun %f
 Icon=helix

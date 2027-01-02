@@ -73,7 +73,7 @@ xvfb-run -a bash -c '
   trap "kill $gui_pid 2>/dev/null || true; wait $gui_pid 2>/dev/null || true" EXIT
   window=""
   for _ in $(seq 1 100); do
-    window="$(xdotool search --onlyvisible --name "Helix 0.13.0" 2>/dev/null | head -n 1 || true)"
+    window="$(xdotool search --onlyvisible --name "Helix 0.13.1" 2>/dev/null | head -n 1 || true)"
     [ -n "$window" ] && break
     sleep 0.1
   done
@@ -123,7 +123,7 @@ xvfb-run -a bash -c '
   trap "kill $gui_pid 2>/dev/null || true; wait $gui_pid 2>/dev/null || true" EXIT
   window=""
   for _ in $(seq 1 100); do
-    window="$(xdotool search --onlyvisible --name "Helix 0.13.0" 2>/dev/null | head -n 1 || true)"
+    window="$(xdotool search --onlyvisible --name "Helix 0.13.1" 2>/dev/null | head -n 1 || true)"
     [ -n "$window" ] && break
     sleep 0.1
   done

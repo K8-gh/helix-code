@@ -1,6 +1,6 @@
 # Helix 0.13.0 — String & Text Input implementation
 
-This note records the implemented 0.13.0 roadmap stage. The public GitHub release remains 0.12.0 until a separate release is explicitly requested and published.
+This note records the String & Text Input roadmap stage introduced in 0.13.0. Version 0.13.1 is a packaging-only patch and adds no language syntax or runtime behavior.
 
 ## Language surface
 

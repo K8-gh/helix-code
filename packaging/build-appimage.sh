@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="0.13.0"
+VERSION="0.13.1"
 BASE_IMAGE="${HELIX_APPIMAGE_BASE:-$ROOT/dist/Helix-0.11.1_echo-x86_64.AppImage}"
 OUTPUT="$ROOT/dist/Helix-$VERSION-x86_64.AppImage"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/helix-build-tools"

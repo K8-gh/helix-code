@@ -1,6 +1,25 @@
 HELIX — CHANGELOG
 =================
 
+0.13.1 — Linux system packages
+------------------------------
+
+Added / Improved
+~~~~~~~~~~~~~~~~
+
+- Added x86-64 DEB and RPM packages alongside the AppImage, with the Helix runtime, GTK runner, icons, MIME definition, and documentation.
+- Added a system launcher and a Programming-menu desktop entry. The `text/x-helix` MIME type maps `.hlx` files to Helix; package defaults are system-wide and do not overwrite per-user application preferences.
+- Added package build targets and regression checks for launcher dispatch, menu category, MIME metadata, and associations.
+- No new language syntax or runtime feature is introduced in this patch release.
+
+Verification
+~~~~~~~~~~~~
+
+- Core runtime, UTF-8/text, bridges, GGUF mock, MIME lifecycle, and launcher package smoke suites passed under QEMU x86-64 on ARM64.
+- GTK/Xvfb smoke checks passed for app windows, Enter input, Unicode text, history, buttons, and native dialogs under QEMU x86-64.
+- DEB and RPM packages built as amd64/x86_64; metadata, dependency declarations, file lists, and maintainer scripts were inspected. Desktop entries passed `desktop-file-validate`.
+- The x86-64 AppImage was built and extracted under QEMU; its runtime version and packaged Hello example passed. The Windows x64 runtime/GUI and NSIS installer cross-built; native Windows execution remains untested.
+
 0.13.0 — String & Text Input
 ----------------------------
 

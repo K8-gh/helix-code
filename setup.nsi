@@ -2,8 +2,8 @@ Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-Name "Helix 0.13.0"
-OutFile "dist/Helix-Setup-0.13.0-x64.exe"
+Name "Helix 0.13.1"
+OutFile "dist/Helix-Setup-0.13.1-x64.exe"
 InstallDir "$PROGRAMFILES64\Helix"
 InstallDirRegKey HKLM "Software\Helix" "InstallDir"
 RequestExecutionLevel admin
@@ -57,7 +57,7 @@ association_saved:
   CreateShortcut "$SMPROGRAMS\Helix\Uninstall Helix.lnk" "$INSTDIR\Uninstall.exe"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Helix" "DisplayName" "Helix 0.13.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Helix" "DisplayName" "Helix 0.13.1"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Helix" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Helix" "InstallLocation" "$INSTDIR"
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Helix" "NoModify" 1

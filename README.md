@@ -1,10 +1,10 @@
-# Helix 0.13.0
+# Helix 0.13.1
 
 <p align="center"><img src="assets/helix-logo.png" alt="Helix logo" width="260"></p>
 
 Helix is an experimental programming language for `.hlx` files. Its interpreter/runtime is written in x86-64 NASM assembly. It does not translate Helix programs into Python, C, or C++. Python is an optional external bridge, not a Helix backend. The Windows front end uses native Win32 APIs. The Linux front end uses a GTK3 host for the same language runtime.
 
-Helix 0.13.0 adds **String & Text Input**: typed text values, UTF-8 validation and scalar counting, text operations, longer text input, and console/GUI I/O improvements. Helix remains experimental and is not a replacement for a mature language toolchain.
+Helix 0.13.0 added **String & Text Input**: typed text values, UTF-8 validation and scalar counting, text operations, longer text input, and console/GUI I/O improvements. Version 0.13.1 is a packaging-only patch: it adds x86-64 DEB and RPM packages, a Linux Programming-menu entry, and system-level `.hlx` file handling. Helix remains experimental and is not a replacement for a mature language toolchain.
 
 The 0.12.0 release added physical source-line diagnostics for parser and runtime failures, including failed assertions, invalid headers, bridge/LLM errors, and recoverable file-operation errors. Line numbers are based on the source file rather than execution count, so they remain correct after loops and `continue`.
 
@@ -181,25 +181,29 @@ The optional final argument is the maximum generated-token count. It defaults to
 - [`examples/filesystem.hlx`](examples/filesystem.hlx) — files and cell substitutions.
 - [`examples/gguf_prompt.hlx`](examples/gguf_prompt.hlx) — llama.cpp / GGUF invocation.
 - [`examples/telegram_echo_bot.hlx`](examples/telegram_echo_bot.hlx) and its [Python script](examples/telegram_echo_bot.py) — a system-Python Telegram bot example.
-- [Helix 0.13.0 language guide and specification](GUIDE.md).
+- [Helix 0.13.1 language guide and specification](GUIDE.md).
 - [Changelog](CHANGELOG.md).
 - [Build Instructions](docs/BUILDING.md).
 - [Archived versions and documentation](old/README.md).
 
 ## Downloads and builds
 
-Download Helix 0.13.0 from the [versioned release page](https://github.com/K8-gh/helix-code/releases/tag/v0.13.0). The Windows installer, Linux AppImage, source archive, release notes, and checksums are attached there. Older releases remain separate on [GitHub Releases](https://github.com/K8-gh/helix-code/releases), and their source/documentation snapshots are indexed in [`old/`](old/README.md).
+Download Helix 0.13.1 from the [versioned release page](https://github.com/K8-gh/helix-code/releases/tag/v0.13.1). The Windows installer, Linux AppImage, DEB and RPM packages, source archive, release notes, and checksums are attached there. Older releases remain separate on [GitHub Releases](https://github.com/K8-gh/helix-code/releases), and their source/documentation snapshots are indexed in [`old/`](old/README.md).
 
-- [Linux x86-64 AppImage](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.13.0-x86_64.AppImage)
-- [Windows x64 installer](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-Setup-0.13.0-x64.exe)
-- [Source archive](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.13.0-source.tar.gz)
-- [SHA256 checksums](https://github.com/K8-gh/helix-code/releases/latest/download/SHA256SUMS-0.13.0.txt)
+- [Linux x86-64 AppImage](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.13.1-x86_64.AppImage)
+- [Debian/Ubuntu x86-64 package](https://github.com/K8-gh/helix-code/releases/latest/download/helix_0.13.1-1_amd64.deb)
+- [RPM-based Linux x86-64 package](https://github.com/K8-gh/helix-code/releases/latest/download/helix-0.13.1-1.x86_64.rpm)
+- [Windows x64 installer](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-Setup-0.13.1-x64.exe)
+- [Source archive](https://github.com/K8-gh/helix-code/releases/latest/download/Helix-0.13.1-source.tar.gz)
+- [SHA256 checksums](https://github.com/K8-gh/helix-code/releases/latest/download/SHA256SUMS-0.13.1.txt)
+
+Install the DEB package with `sudo apt install ./helix_0.13.1-1_amd64.deb`, or the RPM package with `sudo dnf install ./helix-0.13.1-1.x86_64.rpm`. The system packages add Helix to the Development/Programming applications menu and register `.hlx` as `text/x-helix`, with Helix as the system default opener. A user's own MIME preference takes precedence. The AppImage remains portable and can optionally install a per-user launcher as described below.
 
 The Linux AppImage is portable. To add a launcher for the current user without `sudo`:
 
 ```bash
-chmod +x Helix-0.13.0-x86_64.AppImage
-./Helix-0.13.0-x86_64.AppImage --install
+chmod +x Helix-0.13.1-x86_64.AppImage
+./Helix-0.13.1-x86_64.AppImage --install
 ```
 
 Build dependencies and commands are documented in [docs/BUILDING.md](docs/BUILDING.md). Core regressions use `make test`; Xvfb GUI regressions use `make gui-test`.
